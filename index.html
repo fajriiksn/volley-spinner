@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TennisSpin — Tournament Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --s1: #10101c;
+  --s2: #18182a;
+  --s3: #202035;
+  --accent: #f5c842;
+  --accent2: #ff6b35;
+  --text: #eeeef8;
+  --muted: #6060a0;
+  --border: rgba(255,255,255,0.07);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --tc0: #f5c842; --tc1: #4aff9e; --tc2: #ff4a9e; --tc3: #4a9eff;
+  --tc4: #ff9f4a; --tc5: #c07aff; --tc6: #4affee; --tc7: #ff4a4a;
+  --tb0: rgba(245,200,66,.12); --tb1: rgba(74,255,158,.1); --tb2: rgba(255,74,158,.1); --tb3: rgba(74,158,255,.1);
+  --tb4: rgba(255,159,74,.1); --tb5: rgba(192,122,255,.1); --tb6: rgba(74,255,238,.1); --tb7: rgba(255,74,74,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(245,200,66,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(245,200,66,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;top:-180px;left:50%;transform:translateX(-50%);width:900px;height:500px;background:radial-gradient(ellipse,rgba(245,200,66,.05) 0%,transparent 65%);pointer-events:none;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:2rem 1.5rem 5rem}
+
+/* Header */
+.hdr{text-align:center;margin-bottom:2.5rem;animation:fadeDown .6s ease}
+.hdr-eye{font-size:11px;letter-spacing:.3em;color:var(--accent);text-transform:uppercase;margin-bottom:.4rem}
+.hdr h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,9vw,6.5rem);letter-spacing:.06em;line-height:1;color:var(--text)}
+.hdr h1 span{color:var(--accent)}
+.hdr-sub{font-size:13px;color:var(--muted);margin-top:.4rem}
+
+/* Steps */
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:2rem;flex-wrap:wrap;gap:4px}
+.step-pill{padding:7px 18px;font-size:12px;letter-spacing:.05em;border-radius:20px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s;background:var(--s1)}
+.step-pill.active{background:var(--accent);color:#08080f;border-color:var(--accent);font-weight:600}
+.step-pill.done{border-color:rgba(74,255,158,.3);color:#4aff9e}
+.step-arr{color:var(--muted);font-size:12px;margin:0 2px}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:340px 1fr;gap:1.5rem;align-items:start}
+@media(max-width:820px){.layout{grid-template-columns:1fr}}
+
+/* Panel */
+.panel{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;animation:fadeUp .5s ease both}
+.plabel{font-size:10px;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+.plabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Number inputs */
+.num-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.num-row:last-child{border-bottom:none}
+.num-key{font-size:13px;color:var(--text)}
+.num-desc{font-size:11px;color:var(--muted)}
+.num-ctrl{display:flex;align-items:center;gap:8px}
+.num-val{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--accent);min-width:32px;text-align:center;letter-spacing:.05em}
+.num-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;line-height:1}
+.num-btn:hover{background:var(--s3);border-color:rgba(245,200,66,.3)}
+.num-btn:active{transform:scale(.93)}
+.num-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* Mode toggle */
+.toggle-grp{display:flex;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.tog{padding:7px 16px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--muted);border:none;background:transparent;cursor:pointer;transition:all .2s}
+.tog.active{background:var(--accent);color:#08080f;font-weight:600}
+
+/* Player input */
+.inp-row{display:flex;gap:8px;margin-bottom:10px}
+.inp-row input{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);padding:9px 14px;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.inp-row input:focus{border-color:rgba(245,200,66,.4)}
+.inp-row input::placeholder{color:var(--muted)}
+.btn-add{background:var(--accent);color:#08080f;border:none;border-radius:var(--radius);padding:9px 16px;font-size:20px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-add:hover{background:#ffd060;transform:scale(1.05)}
+.btn-add:active{transform:scale(.96)}
+
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:5px;min-height:28px}
+.chip{display:flex;align-items:center;gap:4px;background:var(--s3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;animation:popIn .2s ease}
+.chip.done{opacity:.35}
+.chip.active{border-color:rgba(245,200,66,.5);background:rgba(245,200,66,.1);color:var(--accent)}
+.chip-x{background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:0;transition:color .15s}
+.chip-x:hover{color:var(--accent2)}
+.no-p{font-size:12px;color:var(--muted);font-style:italic}
+
+/* Capacity bar */
+.cap-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--s2);border:1px solid var(--border);margin-bottom:6px;font-size:12px}
+.cap-label{color:var(--muted);flex:0 0 80px}
+.cap-bar-wrap{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.cap-bar{height:100%;border-radius:3px;transition:width .3s}
+.cap-nums{color:var(--muted);min-width:40px;text-align:right}
+.cap-nums b{color:var(--text)}
+
+/* Wheel area */
+.spin-center{display:flex;flex-direction:column;align-items:center;gap:1.25rem}
+.wheel-wrap{position:relative;width:320px;height:320px}
+#wc{display:block;border-radius:50%;filter:drop-shadow(0 0 28px rgba(245,200,66,.12))}
+.ptr{position:absolute;right:-16px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:13px solid transparent;border-bottom:13px solid transparent;border-right:24px solid var(--accent2);filter:drop-shadow(0 0 6px rgba(255,107,53,.7))}
+.wcenter{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;background:var(--bg);border:2px solid rgba(245,200,66,.2);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.05em;color:var(--muted)}
+
+.res-display{text-align:center;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.res-name{font-family:'Bebas Neue',sans-serif;font-size:2.8rem;letter-spacing:.05em;line-height:1;color:var(--accent);transition:all .2s}
+.res-dest{font-size:13px;color:var(--muted)}
+.res-dest b{color:var(--text)}
+.spinning .res-name{animation:pulse .35s ease infinite}
+
+.btn-spin{background:var(--accent);color:#08080f;border:none;border-radius:var(--radius-lg);padding:13px 52px;font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.12em;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.btn-spin::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.15) 0%,transparent 50%)}
+.btn-spin:hover{background:#ffd060;transform:translateY(-2px);box-shadow:0 10px 28px rgba(245,200,66,.3)}
+.btn-spin:active{transform:translateY(0)}
+.btn-spin:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:var(--radius);padding:8px 20px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+
+.badge{font-size:11px;color:var(--muted);letter-spacing:.04em}
+
+/* Teams grid */
+.tgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.tcard{background:var(--s2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.9rem}
+.tcard.active{border-width:1px}
+.thead{display:flex;align-items:baseline;gap:7px;margin-bottom:8px}
+.tname{font-family:'Bebas Neue',sans-serif;font-size:1.25rem;letter-spacing:.08em}
+.tcnt{font-size:11px;color:var(--muted)}
+.tmembers{display:flex;flex-direction:column;gap:4px}
+.mrow{font-size:12px;padding:4px 9px;border-radius:7px;display:flex;align-items:center;gap:5px;animation:slideIn .3s ease}
+.mdot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.no-m{font-size:11px;color:var(--muted);font-style:italic;padding:2px 0}
+.full-badge{font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(74,255,158,.15);color:#4aff9e;border:1px solid rgba(74,255,158,.2);margin-left:auto}
+
+/* Matchup bracket */
+.bracket-wrap{margin-top:1.5rem;animation:fadeUp .4s ease}
+.bracket-card{background:var(--s1);border:1px solid rgba(245,200,66,.18);border-radius:var(--radius-lg);padding:1.25rem}
+.bracket-title{font-family:'Bebas Neue',sans-serif;font-size:.85rem;letter-spacing:.22em;color:var(--accent);margin-bottom:1rem}
+
+/* Bracket builder */
+.bk-section{margin-bottom:1rem}
+.bk-round-label{font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:.6rem}
+.bk-matches{display:flex;flex-direction:column;gap:8px}
+.bk-match{display:flex;align-items:center;gap:10px;background:var(--s2);border-radius:var(--radius);padding:10px 14px}
+.bk-team{font-family:'Bebas Neue',sans-serif;font-size:1.05rem;letter-spacing:.06em;flex:1}
+.bk-vs{font-size:10px;letter-spacing:.15em;color:var(--accent2);padding:3px 9px;border:1px solid rgba(255,107,53,.3);border-radius:20px;flex-shrink:0}
+.bk-num{font-size:10px;color:var(--muted);min-width:20px}
+
+/* Draw controls */
+.draw-ctrl{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.btn-draw{background:var(--accent);color:#08080f;border:none;border-radius:var(--radius);padding:9px 22px;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.08em;cursor:pointer;transition:all .15s}
+.btn-draw:hover{background:#ffd060;transform:scale(1.03)}
+.btn-draw:active{transform:scale(.97)}
+
+.drag-hint{font-size:11px;color:var(--muted);margin-bottom:.5rem}
+
+/* Draggable matchup slots */
+.slot-grid{display:grid;gap:8px}
+.slot{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px dashed rgba(255,255,255,.1);border-radius:var(--radius);padding:9px 12px;cursor:grab;transition:border-color .2s;user-select:none}
+.slot:hover{border-color:rgba(245,200,66,.3)}
+.slot.drag-over{border-color:var(--accent);background:rgba(245,200,66,.08)}
+.slot-t1,.slot-t2{flex:1;font-family:'Bebas Neue',sans-serif;font-size:1rem;letter-spacing:.06em}
+.slot-vs{font-size:10px;letter-spacing:.15em;color:var(--accent2);padding:2px 8px;border:1px solid rgba(255,107,53,.25);border-radius:20px;flex-shrink:0}
+.slot-handle{color:var(--muted);font-size:14px;cursor:grab}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;margin-bottom:1rem}
+.tab{padding:6px 16px;font-size:12px;border-radius:20px;border:1px solid var(--border);color:var(--muted);cursor:pointer;background:transparent;font-family:'DM Sans',sans-serif;transition:all .2s}
+.tab.active{background:var(--s3);color:var(--text);border-color:rgba(255,255,255,.15)}
+
+/* Stage view */
+.stage-view{display:none}
+.stage-view.visible{display:block}
+
+/* Animations */
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+.info-box{background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.15);border-radius:10px;padding:9px 13px;font-size:12px;color:rgba(245,200,66,.85);margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hdr">
+    <div class="hdr-eye">Tournament Manager</div>
+    <h1>TENNIS<span>SPIN</span></h1>
+    <p class="hdr-sub">Atur tim · Spin pemain · Tentukan lawan</p>
+  </header>
+
+  <!-- Steps -->
+  <div class="steps">
+    <div class="step-pill active" id="sp1" onclick="gotoStep(1)">1. Setup</div>
+    <div class="step-arr">›</div>
+    <div class="step-pill" id="sp2" onclick="gotoStep(2)">2. Pemain</div>
+    <div class="step-arr">›</div>
+    <div class="step-pill" id="sp3" onclick="gotoStep(3)">3. Spin</div>
+    <div class="step-arr">›</div>
+    <div class="step-pill" id="sp4" onclick="gotoStep(4)">4. Jadwal</div>
+  </div>
+
+  <!-- STEP 1: Setup -->
+  <div id="step1">
+    <div style="max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem">
+      <div class="panel">
+        <div class="plabel">Konfigurasi Turnamen</div>
+        <div class="num-row">
+          <div>
+            <div class="num-key">Jumlah Tim</div>
+            <div class="num-desc">Berapa tim yang akan bertanding</div>
+          </div>
+          <div class="num-ctrl">
+            <button class="num-btn" onclick="adj('tc',-1)">−</button>
+            <div class="num-val" id="tc-val">4</div>
+            <button class="num-btn" onclick="adj('tc',1)">+</button>
+          </div>
+        </div>
+        <div class="num-row">
+          <div>
+            <div class="num-key">Pemain per Tim</div>
+            <div class="num-desc">Kapasitas maksimal tiap tim</div>
+          </div>
+          <div class="num-ctrl">
+            <button class="num-btn" onclick="adj('tms',-1)">−</button>
+            <div class="num-val" id="tms-val">6</div>
+            <button class="num-btn" onclick="adj('tms',1)">+</button>
+          </div>
+        </div>
+        <div class="num-row">
+          <div>
+            <div class="num-key">Mode Pembagian</div>
+            <div class="num-desc">Tunggal atau Ganda per spin</div>
+          </div>
+          <div class="num-ctrl">
+            <div class="toggle-grp">
+              <button class="tog active" id="btnS" onclick="setMode('single')">Tunggal</button>
+              <button class="tog" id="btnD" onclick="setMode('double')">Ganda</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="setupSummary">
+        <div class="plabel">Ringkasan</div>
+        <div id="summaryText" style="font-size:13px;color:var(--muted);line-height:1.8"></div>
+      </div>
+
+      <div class="panel">
+        <div class="plabel">Nama Tim</div>
+        <div id="teamNameInputs"></div>
+      </div>
+
+      <button class="btn-spin" style="align-self:center" onclick="gotoStep(2)">LANJUT →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: Players -->
+  <div id="step2" style="display:none">
+    <div style="max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem">
+      <div class="panel">
+        <div class="plabel">Tambah Pemain</div>
+        <div class="info-box" id="playerInfo"></div>
+        <div class="inp-row">
+          <input type="text" id="nameInput" placeholder="Nama pemain..." />
+          <button class="btn-add" onclick="addPlayer()">+</button>
+        </div>
+        <div class="chips" id="playerChips">
+          <span class="no-p">Belum ada pemain...</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center">
+        <button class="btn-ghost" onclick="gotoStep(1)">← Kembali</button>
+        <button class="btn-spin" onclick="gotoStep(3)">SPIN SEKARANG →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Spin -->
+  <div id="step3" style="display:none">
+    <div class="layout">
+      <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+        <div class="panel">
+          <div class="plabel">Status Tim</div>
+          <div id="capBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="plabel">Hasil Pembagian</div>
+          <div class="tgrid" id="teamsGrid"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-ghost" onclick="gotoStep(2)">← Edit Pemain</button>
+          <button class="btn-ghost" onclick="resetSpin()">↺ Ulang Spin</button>
+          <button class="btn-spin" id="btnToSchedule" style="display:none;font-size:1rem;padding:10px 24px" onclick="gotoStep(4)">BUAT JADWAL →</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="plabel">Wheel Spinner</div>
+        <div class="spin-center">
+
+          <!-- Mode toggle -->
+          <div style="display:flex;background:var(--s2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;width:100%">
+            <button id="modeManual" onclick="setSpinMode('manual')"
+              style="flex:1;padding:8px 12px;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:600;border:none;background:var(--accent);color:#08080f;cursor:pointer;transition:all .2s">
+              Satu per Satu
+            </button>
+            <button id="modeAuto" onclick="setSpinMode('auto')"
+              style="flex:1;padding:8px 12px;font-size:12px;font-family:'DM Sans',sans-serif;color:var(--muted);border:none;background:transparent;cursor:pointer;transition:all .2s">
+              Acak Semua Sekaligus
+            </button>
+          </div>
+
+          <div class="wheel-wrap">
+            <canvas id="wc" width="320" height="320"></canvas>
+            <div class="ptr"></div>
+            <div class="wcenter">SPIN</div>
+          </div>
+          <div class="res-display" id="resDisplay">
+            <div class="res-name" id="resName">—</div>
+            <div class="res-dest" id="resDest">Klik Spin untuk mulai</div>
+          </div>
+          <div class="badge" id="remBadge"></div>
+
+          <!-- Manual mode buttons -->
+          <div id="manualBtns" style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%">
+            <button class="btn-spin" id="spinBtn" onclick="spinWheel()" style="width:100%">SPIN!</button>
+            <button class="btn-ghost" onclick="resetSpin()">↺ Reset Spin</button>
+          </div>
+
+          <!-- Auto mode button -->
+          <div id="autoBtns" style="display:none;flex-direction:column;align-items:center;gap:8px;width:100%">
+            <button class="btn-spin" id="autoFillBtn" onclick="autoFillAll()" style="width:100%;background:var(--accent2);letter-spacing:.1em">
+              ACAK SEMUA!
+            </button>
+            <button class="btn-ghost" onclick="resetSpin()">↺ Reset</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Schedule -->
+  <div id="step4" style="display:none">
+    <div style="max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:1.25rem">
+      <div class="panel">
+        <div class="plabel">Jadwal Pertandingan</div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="switchTab('auto')">Otomatis</button>
+          <button class="tab" onclick="switchTab('manual')">Manual / Custom</button>
+          <button class="tab" onclick="switchTab('spin')">Spin Jadwal</button>
+        </div>
+
+        <!-- Auto tab -->
+        <div id="tabAuto">
+          <div class="draw-ctrl">
+            <button class="btn-draw" onclick="autoDraw('rr')">Round Robin</button>
+            <button class="btn-draw" onclick="autoDraw('ko')">Knockout</button>
+            <button class="btn-draw" onclick="autoDraw('random')">Acak</button>
+          </div>
+          <div id="autoResult"></div>
+        </div>
+
+        <!-- Manual tab -->
+        <div id="tabManual" style="display:none">
+          <div class="drag-hint">Atur ulang pertandingan dengan drag &amp; drop ↕</div>
+          <div id="manualSlots"></div>
+        </div>
+
+        <!-- Spin Jadwal tab -->
+        <div id="tabSpin" style="display:none">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:1rem">
+            <div class="info-box" id="matchSpinInfo">Spin 2x untuk 1 pertandingan. Tim yang sudah dipilih otomatis hilang dari roda.</div>
+            <div style="position:relative;width:240px;height:240px">
+              <canvas id="mwc" width="240" height="240" style="border-radius:50%;filter:drop-shadow(0 0 20px rgba(245,200,66,.15))"></canvas>
+              <div style="position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:0;height:0;border-top:10px solid transparent;border-bottom:10px solid transparent;border-right:18px solid var(--accent2);filter:drop-shadow(0 0 5px rgba(255,107,53,.7))"></div>
+              <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:var(--bg);border:2px solid rgba(245,200,66,.2);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--muted);font-family:'Bebas Neue',sans-serif;letter-spacing:.04em">SPIN</div>
+            </div>
+            <div id="matchResDisplay" style="text-align:center;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px">
+              <div id="matchResName" style="font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;color:var(--accent)">—</div>
+              <div id="matchResDest" style="font-size:12px;color:var(--muted)">Spin untuk pilih tim pertama</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+              <button class="btn-spin" id="matchSpinBtn" onclick="spinMatch()" style="font-size:1.1rem;padding:10px 36px">SPIN TIM!</button>
+              <button class="btn-ghost" onclick="resetMatchSpin()">↺ Reset</button>
+            </div>
+            <div id="matchResults" style="width:100%;display:flex;flex-direction:column;gap:6px;margin-top:.5rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="finalBracket" style="display:none">
+        <div class="plabel">Bracket Final</div>
+        <div id="bracketContent"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-ghost" onclick="gotoStep(3)">← Kembali ke Spin</button>
+        <button class="btn-draw" onclick="exportSchedule()">Salin Jadwal</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────
+let cfg = { tc: 4, tms: 6, mode: 'single' };
+let teamNames = ['Tim A','Tim B','Tim C','Tim D','Tim E','Tim F','Tim G','Tim H'];
+let players = [];
+let teams = {};
+let remaining = [];
+let pendingGanda = null;
+let spinning = false;
+let spinMode = 'manual'; // 'manual' | 'auto'
+let autoFilling = false;
+let angle = 0;
+let currentStep = 1;
+let schedule = [];
+let teamSlots = [];
+// Step-4 matchup spin
+let matchRemaining = [];
+let matchPending = null;
+let matchSpinning = false;
+let matchAngle = 0;
+let matchResults = [];
+
+const COLS = ['--tc0','--tc1','--tc2','--tc3','--tc4','--tc5','--tc6','--tc7'];
+const BGS  = ['--tb0','--tb1','--tb2','--tb3','--tb4','--tb5','--tb6','--tb7'];
+
+function col(i){ return getComputedStyle(document.documentElement).getPropertyValue(COLS[i%8]).trim() }
+function bg(i) { return getComputedStyle(document.documentElement).getPropertyValue(BGS[i%8]).trim() }
+function tnames(){ return teamNames.slice(0, cfg.tc) }
+
+// ─── Adjust ──────────────────────────────────────────────
+function adj(key, d){
+  if(key==='tc'){
+    cfg.tc = Math.max(2, Math.min(8, cfg.tc+d));
+    document.getElementById('tc-val').textContent = cfg.tc;
+    renderTeamNameInputs();
+  } else {
+    cfg.tms = Math.max(1, Math.min(12, cfg.tms+d));
+    document.getElementById('tms-val').textContent = cfg.tms;
+  }
+  updateSummary();
+}
+
+function setTeamName(i, val){
+  const v = val.trim();
+  teamNames[i] = v || ('Tim '+String.fromCharCode(65+i));
+  updateSummary();
+}
+
+function renderTeamNameInputs(){
+  const el = document.getElementById('teamNameInputs');
+  if(!el) return;
+  el.innerHTML = Array.from({length:cfg.tc},(_,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="width:14px;height:14px;border-radius:50%;background:${col(i)};flex-shrink:0"></div>
+      <input type="text"
+        value="${teamNames[i]||'Tim '+String.fromCharCode(65+i)}"
+        placeholder="Tim ${String.fromCharCode(65+i)}"
+        maxlength="20"
+        oninput="setTeamName(${i},this.value)"
+        style="flex:1;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s"
+        onfocus="this.style.borderColor='rgba(245,200,66,.4)'"
+        onblur="this.style.borderColor='var(--border)'"
+      />
+    </div>
+  `).join('');
+}
+
+function setMode(m){
+  cfg.mode = m;
+  document.getElementById('btnS').className='tog'+(m==='single'?' active':'');
+  document.getElementById('btnD').className='tog'+(m==='double'?' active':'');
+  updateSummary();
+}
+
+function updateSummary(){
+  const total = cfg.tc * cfg.tms;
+  document.getElementById('summaryText').innerHTML =
+    `<b style="color:var(--text)">${cfg.tc} tim</b> × <b style="color:var(--text)">${cfg.tms} pemain</b> = <b style="color:var(--accent)">${total} pemain total</b><br>
+     Mode: <b style="color:var(--text)">${cfg.mode==='single'?'Tunggal (1 spin = 1 pemain)':'Ganda (2 spin = 1 pasangan ke tim sama)'}</b><br>
+     Urutan: <b style="color:var(--text)">Tim A diisi penuh → Tim B → Tim C dst.</b>`;
+  document.getElementById('playerInfo').textContent =
+    `Total pemain dibutuhkan: ${total} (${cfg.tc} tim × ${cfg.tms} pemain)`;
+}
+
+// ─── Steps ───────────────────────────────────────────────
+function gotoStep(n){
+  if(n===3 && players.length < 2){ alert('Tambahkan minimal 2 pemain dulu!'); return; }
+  if(n===4 && remaining.length > 0 && !confirm('Masih ada pemain belum di-spin. Lanjut ke jadwal?')) return;
+
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('step'+i).style.display = i===n ? '' : 'none';
+    const sp = document.getElementById('sp'+i);
+    sp.className = 'step-pill' + (i===n?' active': i<n?' done':'');
+  });
+  currentStep = n;
+  if(n===3){ initSpin(); }
+  if(n===4){ buildScheduleUI(); }
+}
+
+// ─── Players ─────────────────────────────────────────────
+function addPlayer(){
+  const inp = document.getElementById('nameInput');
+  const name = inp.value.trim();
+  if(!name || players.includes(name)){ inp.value=''; return; }
+  players.push(name);
+  inp.value='';
+  renderChips();
+}
+
+function removePlayer(name){
+  players = players.filter(p=>p!==name);
+  renderChips();
+}
+
+function renderChips(){
+  const el = document.getElementById('playerChips');
+  if(!players.length){ el.innerHTML='<span class="no-p">Belum ada pemain...</span>'; return; }
+  el.innerHTML = players.map(p=>
+    `<span class="chip" id="chip-${esc(p)}">${p}
+      <button class="chip-x" onclick="removePlayer('${p.replace(/'/g,"\\'")}')">×</button>
+    </span>`
+  ).join('');
+  updateSummary();
+}
+
+function esc(s){ return CSS.escape(s); }
+
+// ─── Shuffle helper ──────────────────────────────────────
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i = a.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── Fair slot pool: guarantees each team gets an equal share ──────────────
+// initTeamSlots builds a shuffled pool so every team receives floor(P/T) players,
+// with P%T teams getting one extra (as fair as possible when P is not divisible by T).
+function initTeamSlots(){
+  const tn = tnames();
+  const T = tn.length;
+  const P = remaining.length;
+  teamSlots = [];
+
+  if(cfg.mode === 'single'){
+    if(P >= T * cfg.tms){
+      // More players than total capacity — fill every slot
+      tn.forEach(t => {
+        for(let i = 0; i < cfg.tms; i++) teamSlots.push(t);
+      });
+    } else {
+      // Distribute P players as evenly as possible across T teams
+      const base = Math.floor(P / T);
+      const extras = P % T;
+      const shuffledTeams = shuffleArray([...tn]);
+      shuffledTeams.forEach((t, i) => {
+        const count = base + (i < extras ? 1 : 0);
+        for(let j = 0; j < count; j++) teamSlots.push(t);
+      });
+    }
+  } else {
+    // Double mode: each "slot" represents a pair spot.
+    // Each team holds floor(cfg.tms/2) pairs; distribute pairs evenly.
+    const pairCapPerTeam = Math.floor(cfg.tms / 2);
+    const pairs = Math.ceil(P / 2);
+    const base = Math.floor(pairs / T);
+    const extras = pairs % T;
+    const shuffledTeams = shuffleArray([...tn]);
+    shuffledTeams.forEach((t, i) => {
+      const count = Math.min(base + (i < extras ? 1 : 0), pairCapPerTeam);
+      for(let j = 0; j < count; j++) teamSlots.push(t);
+    });
+  }
+
+  // Final shuffle of the whole pool
+  for(let i = teamSlots.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [teamSlots[i], teamSlots[j]] = [teamSlots[j], teamSlots[i]];
+  }
+}
+
+// ─── Init Spin ────────────────────────────────────────────
+function initSpin(){
+  teams = {};
+  tnames().forEach(tn => teams[tn] = []);
+  remaining = [...players];
+  pendingGanda = null;
+  spinning = false;
+  autoFilling = false;
+  angle = 0;
+  initTeamSlots();
+
+  // Reset manual spin button
+  const spinBtn = document.getElementById('spinBtn');
+  spinBtn.disabled = false;
+  spinBtn.textContent = 'SPIN!';
+
+  // Reset auto fill button
+  const autoBtn = document.getElementById('autoFillBtn');
+  if(autoBtn){ autoBtn.disabled = false; autoBtn.textContent = 'ACAK SEMUA!'; }
+
+  // Restore mode toggle & panel visibility to current spinMode
+  setSpinMode(spinMode);
+
+  document.getElementById('resName').textContent = '—';
+  document.getElementById('resDest').textContent = 'Klik Spin untuk mulai';
+  document.getElementById('btnToSchedule').style.display = 'none';
+  renderCapBars();
+  renderTeams();
+  drawWheel();
+  updateRemBadge();
+}
+
+function resetSpin(){ initSpin(); }
+
+function setSpinMode(mode){
+  spinMode = mode;
+  const isAuto = mode === 'auto';
+  document.getElementById('modeManual').style.background = isAuto ? 'transparent' : 'var(--accent)';
+  document.getElementById('modeManual').style.color = isAuto ? 'var(--muted)' : '#08080f';
+  document.getElementById('modeAuto').style.background = isAuto ? 'var(--accent2)' : 'transparent';
+  document.getElementById('modeAuto').style.color = isAuto ? '#08080f' : 'var(--muted)';
+  document.getElementById('manualBtns').style.display = isAuto ? 'none' : 'flex';
+  document.getElementById('autoBtns').style.display = isAuto ? 'flex' : 'none';
+}
+
+// ─── Capacity bars ────────────────────────────────────────
+function renderCapBars(){
+  const tn = tnames();
+  document.getElementById('capBars').innerHTML = tn.map((t,i)=>{
+    const cnt = (teams[t]||[]).length;
+    const pct = Math.round(cnt/cfg.tms*100);
+    const full = cnt >= cfg.tms;
+    return `<div class="cap-row">
+      <div class="cap-label" style="color:${col(i)}">${t}</div>
+      <div class="cap-bar-wrap">
+        <div class="cap-bar" style="width:${pct}%;background:${col(i)}"></div>
+      </div>
+      <div class="cap-nums"><b>${cnt}</b>/${cfg.tms}</div>
+      ${full?'<span style="font-size:10px;color:#4aff9e">Penuh</span>':''}
+    </div>`;
+  }).join('');
+}
+
+// ─── Teams grid ───────────────────────────────────────────
+function renderTeams(){
+  const tn = tnames();
+  document.getElementById('teamsGrid').innerHTML = tn.map((t,i)=>{
+    const members = teams[t]||[];
+    const full = members.length >= cfg.tms;
+    return `<div class="tcard ${members.length?'active':''}" style="${members.length?'border-color:'+col(i).replace(')',',0.2)'):''}">
+      <div class="thead">
+        <div class="tname" style="color:${col(i)}">${t}</div>
+        <div class="tcnt">${members.length}/${cfg.tms}</div>
+        ${full?'<span class="full-badge">Penuh</span>':''}
+      </div>
+      <div class="tmembers">
+        ${members.length ? members.map(m=>`
+          <div class="mrow" style="background:${bg(i)}">
+            <div class="mdot" style="background:${col(i)}"></div>
+            <span>${m}</span>
+          </div>`).join('') : '<div class="no-m">Menunggu...</div>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── Wheel ────────────────────────────────────────────────
+function drawWheel(){
+  const canvas = document.getElementById('wc');
+  const ctx = canvas.getContext('2d');
+  const cx=160,cy=160,r=148;
+  ctx.clearRect(0,0,320,320);
+
+  const items = remaining.length > 0 ? remaining : (players.length > 0 ? players : ['Tambah pemain']);
+  const slice = (2*Math.PI)/items.length;
+
+  const segFills = [
+    ['#1a1a28','rgba(245,200,66,.45)'],['#181a28','rgba(74,158,255,.45)'],
+    ['#1a1828','rgba(255,74,158,.45)'],['#18281a','rgba(74,255,158,.45)'],
+    ['#281a18','rgba(255,107,53,.45)'],['#281828','rgba(192,122,255,.45)'],
+    ['#18282a','rgba(74,255,238,.45)'],['#28181a','rgba(255,74,74,.45)'],
+  ];
+
+  items.forEach((name,i)=>{
+    const s = angle + i*slice, e = s+slice;
+    const [base,overlay] = segFills[i%segFills.length];
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath();
+    ctx.fillStyle=base; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath();
+    ctx.fillStyle=overlay; ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath(); ctx.stroke();
+    ctx.save();
+    ctx.translate(cx,cy); ctx.rotate(s+slice/2); ctx.textAlign='right';
+    const fs=Math.min(13,Math.max(8,110/items.length));
+    ctx.font=`500 ${fs}px 'DM Sans',sans-serif`;
+    ctx.fillStyle='#f0f0f5'; ctx.shadowColor='rgba(0,0,0,.9)'; ctx.shadowBlur=4;
+    const lb=name.length>14?name.slice(0,13)+'…':name;
+    ctx.fillText(lb, r-14, fs/3);
+    ctx.restore();
+  });
+
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.strokeStyle='rgba(245,200,66,.18)'; ctx.lineWidth=2; ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(cx,cy,28,0,2*Math.PI);
+  ctx.fillStyle='#080810'; ctx.fill();
+  ctx.strokeStyle='rgba(245,200,66,.25)'; ctx.lineWidth=2; ctx.stroke();
+}
+
+function spinWheel(){
+  if(spinning) return;
+  if(remaining.length===0){
+    document.getElementById('spinBtn').disabled=true;
+    return;
+  }
+  spinning=true;
+  document.getElementById('spinBtn').disabled=true;
+  document.getElementById('resDisplay').classList.add('spinning');
+
+  const items=[...remaining];   // snapshot of current remaining
+  const totalRot=(10+Math.random()*8)*Math.PI*2;
+  const startA=angle, endA=startA+totalRot;
+  const dur=3000+Math.random()*900;
+  const t0=performance.now();
+
+  function ease(t){return 1-Math.pow(1-t,4);}
+
+  function frame(now){
+    const p=Math.min((now-t0)/dur,1);
+    angle=startA+(endA-startA)*ease(p);
+    drawWheel();
+    if(p<1){requestAnimationFrame(frame);return;}
+    // Pointer is on the RIGHT side — calculate which segment it points to
+    const norm=((2*Math.PI-(angle%(2*Math.PI)))+2*Math.PI)%(2*Math.PI);
+    let idx=Math.floor((norm/(2*Math.PI))*items.length)%items.length;
+    spinning=false;
+    document.getElementById('resDisplay').classList.remove('spinning');
+    document.getElementById('spinBtn').disabled=false;
+    assignPlayer(items[Math.max(0,idx)]);
+  }
+  requestAnimationFrame(frame);
+}
+
+function getNextAvailableTeam(){
+  // Pop from the pre-shuffled pool — guarantees:
+  //   • truly random / neutral (no sequential bias)
+  //   • each team slot used at most once (no double-player per team)
+  while(teamSlots.length > 0){
+    const t = teamSlots.pop();
+    // Safety: skip if that team is somehow already at capacity
+    if((teams[t]||[]).length < cfg.tms) return t;
+  }
+  // Fallback if pool exhausted (more players than total slots)
+  const tn = tnames();
+  const avail = tn.filter(t => (teams[t]||[]).length < cfg.tms);
+  return avail.length ? avail[Math.floor(Math.random()*avail.length)] : null;
+}
+
+function assignPlayer(name){
+  const tn = tnames();
+
+  // Guard: sudah di-assign sebelumnya?
+  if(!remaining.includes(name)){
+    document.getElementById('resName').textContent = name;
+    document.getElementById('resDest').innerHTML = `Sudah di-assign: <b>${name}</b>`;
+    drawWheel(); updateRemBadge();
+    return;
+  }
+
+  if(cfg.mode === 'single'){
+    const dest = getNextAvailableTeam();
+    if(!dest){
+      document.getElementById('resDest').innerHTML = 'Semua tim sudah penuh!';
+      remaining = remaining.filter(p => p !== name);
+    } else {
+      teams[dest].push(name);
+      remaining = remaining.filter(p => p !== name);
+      document.getElementById('resName').textContent = name;
+      document.getElementById('resDest').innerHTML =
+        `Masuk ke <b style="color:${col(tn.indexOf(dest))}">${dest}</b>`;
+    }
+
+  } else {
+    // ── MODE GANDA: 2 pemain BERBEDA dipasangkan ke tim yang sama ──
+    if(!pendingGanda){
+      // Spin pertama dari pasangan
+      const dest = getNextAvailableTeam();
+      if(!dest){
+        document.getElementById('resDest').innerHTML = 'Semua tim sudah penuh!';
+        remaining = remaining.filter(p => p !== name);
+      } else {
+        teams[dest].push(name);
+        remaining = remaining.filter(p => p !== name);  // langsung hapus dari wheel
+        pendingGanda = { player: name, team: dest };
+        document.getElementById('resName').textContent = name;
+        document.getElementById('resDest').innerHTML =
+          `[1] <b style="color:${col(tn.indexOf(dest))}">${dest}</b> — spin untuk pasangan <b>${name}</b>!`;
+        // Jangan checkAllDone dulu — masih menunggu pasangan
+      }
+    } else {
+      // Spin kedua — ini adalah pasangan dari pendingGanda.player
+      const dest = pendingGanda.team;
+      const firstPlayer = pendingGanda.player;
+
+      if((teams[dest]||[]).length < cfg.tms){
+        teams[dest].push(name);
+      } else {
+        // Tim sudah penuh, cari slot di tim lain
+        const alt = tn.find(t => (teams[t]||[]).length < cfg.tms);
+        if(alt) teams[alt].push(name);
+      }
+      remaining = remaining.filter(p => p !== name);
+      pendingGanda = null;
+      document.getElementById('resName').textContent = name;
+      document.getElementById('resDest').innerHTML =
+        `Pasangan: <b>${firstPlayer}</b> &amp; <b style="color:${col(tn.indexOf(dest))}">${name}</b> → <b style="color:${col(tn.indexOf(dest))}">${dest}</b>`;
+    }
+  }
+
+  // Realtime update
+  renderTeams();
+  renderCapBars();
+  drawWheel();
+  updateRemBadge();
+  checkAllDone();
+}
+
+function updateRemBadge(){
+  const el=document.getElementById('remBadge');
+  if(remaining.length > 0){
+    el.innerHTML=`<span style="color:var(--accent)">${remaining.length}</span> pemain tersisa`;
+  } else if(players.length > 0){
+    el.innerHTML='Semua pemain sudah dibagi!';
+  } else {
+    el.textContent='';
+  }
+}
+
+function checkAllDone(){
+  if(remaining.length===0 && players.length>0){
+    document.getElementById('spinBtn').disabled=true;
+    document.getElementById('spinBtn').textContent='SELESAI';
+    document.getElementById('btnToSchedule').style.display='';
+  }
+}
+
+// ─── Auto fill: assign all remaining players at once fairly ───────────────
+function autoFillAll(){
+  if(autoFilling || remaining.length === 0) return;
+  autoFilling = true;
+  document.getElementById('autoFillBtn').disabled = true;
+  pendingGanda = null;
+
+  // Re-init slots based on current remaining players for a fresh fair draw
+  initTeamSlots();
+
+  if(cfg.mode === 'single'){
+    const shuffled = shuffleArray([...remaining]);
+    shuffled.forEach(name => {
+      const dest = getNextAvailableTeam();
+      if(dest) teams[dest].push(name);
+    });
+  } else {
+    // Double mode: pair players, each pair goes to the same team
+    const shuffled = shuffleArray([...remaining]);
+    for(let i = 0; i < shuffled.length; i += 2){
+      const p1 = shuffled[i];
+      const p2 = shuffled[i+1];
+      const dest = getNextAvailableTeam();
+      if(dest){
+        if((teams[dest]||[]).length < cfg.tms) teams[dest].push(p1);
+        if(p2){
+          if((teams[dest]||[]).length < cfg.tms){
+            teams[dest].push(p2);
+          } else {
+            // Team full for second — find nearest available
+            const alt = tnames().find(t => (teams[t]||[]).length < cfg.tms);
+            if(alt) teams[alt].push(p2);
+          }
+        }
+      }
+    }
+  }
+
+  remaining = [];
+  autoFilling = false;
+
+  renderTeams();
+  renderCapBars();
+  drawWheel();
+  updateRemBadge();
+  checkAllDone();
+}
+
+// ─── Schedule ─────────────────────────────────────────────
+let currentTab='auto';
+let manualMatches=[];
+
+function switchTab(t){
+  currentTab=t;
+  const tabs=['auto','manual','spin'];
+  document.querySelectorAll('.tab').forEach((el,i)=>el.className='tab'+(tabs[i]===t?' active':''));
+  document.getElementById('tabAuto').style.display=t==='auto'?'':'none';
+  document.getElementById('tabManual').style.display=t==='manual'?'':'none';
+  document.getElementById('tabSpin').style.display=t==='spin'?'':'none';
+  if(t==='spin') initMatchSpin();
+}
+
+function buildScheduleUI(){
+  document.getElementById('tabAuto').style.display='';
+  document.getElementById('tabManual').style.display='none';
+  document.getElementById('tabSpin').style.display='none';
+  document.getElementById('autoResult').innerHTML='';
+  document.getElementById('finalBracket').style.display='none';
+  // Reset tabs visual
+  document.querySelectorAll('.tab').forEach((el,i)=>el.className='tab'+(i===0?' active':''));
+  currentTab='auto';
+  buildManualSlots();
+}
+
+function autoDraw(type){
+  const tn=tnames();
+  schedule=[];
+
+  if(type==='rr'){
+    // Round Robin: all vs all
+    for(let i=0;i<tn.length;i++)
+      for(let j=i+1;j<tn.length;j++)
+        schedule.push([tn[i],tn[j]]);
+  } else if(type==='ko'){
+    // Knockout bracket
+    let pool=[...tn];
+    // shuffle
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    for(let i=0;i<Math.floor(pool.length/2);i++)
+      schedule.push([pool[i*2],pool[i*2+1]||'BYE']);
+    if(pool.length%2===1) schedule.push([pool[pool.length-1],'BYE']);
+  } else {
+    // random pairs
+    let pool=[...tn];
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    for(let i=0;i<Math.floor(pool.length/2);i++)
+      schedule.push([pool[i*2],pool[i*2+1]||'BYE']);
+    if(pool.length%2===1) schedule.push([pool[pool.length-1],'BYE']);
+  }
+
+  renderAutoSchedule(type);
+  buildManualSlots();
+}
+
+function renderAutoSchedule(type){
+  const tn=tnames();
+  const labels={rr:'Round Robin (semua lawan semua)',ko:'Knockout Bracket',random:'Undian Acak'};
+  let html=`<div style="font-size:11px;color:var(--muted);margin-bottom:.75rem">${labels[type]} — ${schedule.length} pertandingan</div>`;
+
+  if(type==='rr'){
+    // Group by rounds
+    const rounds=groupRRRounds(tnames(),schedule);
+    rounds.forEach((r,ri)=>{
+      html+=`<div style="font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin:10px 0 5px">Babak ${ri+1}</div>`;
+      html+=r.map(([a,b],mi)=>matchRow(a,b,tn.indexOf(a),tn.indexOf(b))).join('');
+    });
+  } else {
+    html+=schedule.map(([a,b])=>matchRow(a,b,tn.indexOf(a),tn.indexOf(b))).join('');
+  }
+
+  document.getElementById('autoResult').innerHTML=html;
+  // Bracket Final hanya muncul setelah Spin Jadwal — tidak auto-show di sini
+  document.getElementById('finalBracket').style.display='none';
+}
+
+function matchRow(a,b,ai,bi){
+  return `<div class="bk-match">
+    <div class="bk-team" style="color:${ai>=0?col(ai):'var(--muted)'}">${a}</div>
+    <div class="bk-vs">VS</div>
+    <div class="bk-team" style="color:${bi>=0?col(bi):'var(--muted)'};text-align:right">${b}</div>
+  </div>`;
+}
+
+function groupRRRounds(teams, matches){
+  // simple round-robin round grouping
+  const rounds=[];
+  const used=new Set();
+  let remaining=[...matches];
+  while(remaining.length>0){
+    const round=[];
+    const inRound=new Set();
+    remaining=remaining.filter(([a,b])=>{
+      if(!inRound.has(a)&&!inRound.has(b)){
+        round.push([a,b]); inRound.add(a); inRound.add(b); return false;
+      }
+      return true;
+    });
+    rounds.push(round);
+  }
+  return rounds;
+}
+
+// Manual drag slots
+function buildManualSlots(){
+  if(!schedule.length){
+    // auto-build pairs if no schedule yet
+    const tn=tnames();
+    schedule=[];
+    for(let i=0;i<Math.floor(tn.length/2);i++)
+      schedule.push([tn[i*2],tn[i*2+1]||'?']);
+    if(tn.length%2===1) schedule.push([tn[tn.length-1],'BYE']);
+  }
+  manualMatches=[...schedule];
+  renderManualSlots();
+}
+
+function renderManualSlots(){
+  const tn=tnames();
+  const container=document.getElementById('manualSlots');
+  container.innerHTML='<div class="slot-grid" id="slotGrid">'+
+    manualMatches.map((m,i)=>
+      `<div class="slot" draggable="true" data-idx="${i}"
+        ondragstart="dragStart(event,${i})"
+        ondragover="dragOver(event)"
+        ondrop="dropSlot(event,${i})"
+        ondragleave="dragLeave(event)">
+        <span class="slot-handle">⠿</span>
+        <span class="slot-t1" style="color:${tn.indexOf(m[0])>=0?col(tn.indexOf(m[0])):'var(--muted)'}">${m[0]}</span>
+        <span class="slot-vs">VS</span>
+        <span class="slot-t2" style="color:${tn.indexOf(m[1])>=0?col(tn.indexOf(m[1])):'var(--muted)'}; text-align:right">${m[1]}</span>
+      </div>`
+    ).join('')+
+  '</div>';
+}
+
+let dragSrc=null;
+function dragStart(e,i){ dragSrc=i; e.dataTransfer.effectAllowed='move'; }
+function dragOver(e){ e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function dragLeave(e){ e.currentTarget.classList.remove('drag-over'); }
+function dropSlot(e,i){
+  e.currentTarget.classList.remove('drag-over');
+  if(dragSrc===null||dragSrc===i) return;
+  const tmp=manualMatches[dragSrc];
+  manualMatches[dragSrc]=manualMatches[i];
+  manualMatches[i]=tmp;
+  dragSrc=null;
+  renderManualSlots();
+}
+
+function exportSchedule(){
+  const tn=tnames();
+  let text='JADWAL TURNAMEN VOLI\n'+'='.repeat(30)+'\n\n';
+  const src = currentTab==='manual' ? manualMatches : schedule;
+  src.forEach((m,i)=>{
+    text+=`Pertandingan ${i+1}: ${m[0]} vs ${m[1]}\n`;
+  });
+  text+='\nTIM & ANGGOTA\n'+'─'.repeat(30)+'\n';
+  tn.forEach(t=>{
+    text+=`\n${t}:\n`;
+    (teams[t]||[]).forEach(p=>text+=`  • ${p}\n`);
+  });
+  navigator.clipboard.writeText(text).then(()=>alert('Jadwal disalin ke clipboard!')).catch(()=>alert(text));
+}
+
+// ─── Matchup Spin (Step 4) ────────────────────────────────
+function initMatchSpin(){
+  matchRemaining = [...tnames()];
+  matchPending = null;
+  matchSpinning = false;
+  matchAngle = 0;
+  matchResults = [];
+  document.getElementById('matchResName').textContent = '—';
+  document.getElementById('matchResDest').textContent = 'Spin untuk pilih tim pertama';
+  document.getElementById('matchSpinBtn').disabled = false;
+  document.getElementById('matchSpinBtn').textContent = 'SPIN TIM!';
+  renderMatchResults();
+  drawMatchWheel();
+}
+
+function resetMatchSpin(){ initMatchSpin(); }
+
+function drawMatchWheel(){
+  const canvas = document.getElementById('mwc');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const cx=120,cy=120,r=112;
+  ctx.clearRect(0,0,240,240);
+  const tn = tnames();
+  const items = matchRemaining.length > 0 ? matchRemaining : ['—'];
+  const slice = (2*Math.PI)/items.length;
+
+  items.forEach((name,i)=>{
+    const s = matchAngle + i*slice, e = s+slice;
+    const ti = tn.indexOf(name);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath();
+    ctx.fillStyle = ti>=0 ? `rgba(${hexToRgb(col(ti))},0.18)` : 'rgba(100,100,150,0.15)';
+    ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.4)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.arc(cx,cy,r,s,e); ctx.closePath(); ctx.stroke();
+    ctx.save();
+    ctx.translate(cx,cy); ctx.rotate(s+slice/2); ctx.textAlign='right';
+    const fs = Math.min(14, Math.max(9, 88/items.length));
+    ctx.font = `700 ${fs}px 'Bebas Neue',sans-serif`;
+    ctx.fillStyle = ti>=0 ? col(ti) : '#aaa';
+    ctx.shadowColor='rgba(0,0,0,.9)'; ctx.shadowBlur=4;
+    ctx.fillText(name, r-10, fs/3);
+    ctx.restore();
+  });
+
+  ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI);
+  ctx.strokeStyle='rgba(245,200,66,.18)'; ctx.lineWidth=2; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx,cy,22,0,2*Math.PI);
+  ctx.fillStyle='#080810'; ctx.fill();
+  ctx.strokeStyle='rgba(245,200,66,.25)'; ctx.lineWidth=2; ctx.stroke();
+}
+
+// Helper: hex/css color → r,g,b for rgba
+function hexToRgb(color){
+  const c = color.trim();
+  if(c.startsWith('#')){
+    const r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+    return `${r},${g},${b}`;
+  }
+  return '245,200,66';
+}
+
+function spinMatch(){
+  if(matchSpinning || matchRemaining.length===0) return;
+  matchSpinning=true;
+  document.getElementById('matchSpinBtn').disabled=true;
+
+  const items=[...matchRemaining];
+  const totalRot=(10+Math.random()*8)*Math.PI*2;
+  const startA=matchAngle, endA=startA+totalRot;
+  const dur=2500+Math.random()*800;
+  const t0=performance.now();
+  function ease(t){return 1-Math.pow(1-t,4);}
+
+  function frame(now){
+    const p=Math.min((now-t0)/dur,1);
+    matchAngle=startA+(endA-startA)*ease(p);
+    drawMatchWheel();
+    if(p<1){requestAnimationFrame(frame);return;}
+    const norm=((2*Math.PI-(matchAngle%(2*Math.PI)))+2*Math.PI)%(2*Math.PI);
+    let idx=Math.floor((norm/(2*Math.PI))*items.length)%items.length;
+    const chosen=items[Math.max(0,idx)];
+    matchSpinning=false;
+    document.getElementById('matchSpinBtn').disabled=false;
+    assignMatchTeam(chosen);
+  }
+  requestAnimationFrame(frame);
+}
+
+function assignMatchTeam(name){
+  const tn=tnames();
+  const ti=tn.indexOf(name);
+
+  if(!matchPending){
+    // Tim pertama dipilih
+    matchPending=name;
+    matchRemaining=matchRemaining.filter(t=>t!==name);  // hilang dari wheel realtime
+    document.getElementById('matchResName').textContent=name;
+    document.getElementById('matchResDest').innerHTML=
+      `[1] <b style="color:${col(ti)}">${name}</b> — spin untuk lawan!`;
+    drawMatchWheel();
+    if(matchRemaining.length===0){
+      // Tim ganjil, auto BYE
+      matchResults.push([name,'BYE']);
+      matchPending=null;
+      renderMatchResults();
+      finishMatchSpin();
+    }
+  } else {
+    // Tim kedua — buat pertandingan
+    const first=matchPending;
+    matchResults.push([first,name]);
+    matchRemaining=matchRemaining.filter(t=>t!==name);  // hilang dari wheel realtime
+    matchPending=null;
+    const fi=tn.indexOf(first);
+    document.getElementById('matchResName').textContent=`${first} vs ${name}`;
+    document.getElementById('matchResDest').innerHTML=
+      `<b style="color:${col(fi)}">${first}</b> <span style="color:var(--accent2)">VS</span> <b style="color:${col(ti)}">${name}</b>`;
+    drawMatchWheel();
+    renderMatchResults();
+
+    if(matchRemaining.length===0){
+      finishMatchSpin();
+    } else if(matchRemaining.length===1){
+      // Satu tim tersisa → BYE
+      matchResults.push([matchRemaining[0],'BYE']);
+      matchRemaining=[];
+      drawMatchWheel();
+      renderMatchResults();
+      finishMatchSpin();
+    }
+  }
+}
+
+function renderMatchResults(){
+  const tn=tnames();
+  const el=document.getElementById('matchResults');
+  if(!matchResults.length){ el.innerHTML=''; return; }
+  let html=`<div style="font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:4px">Hasil Undian (${matchResults.length} pertandingan)</div>`;
+  html+=matchResults.map(([a,b],i)=>{
+    const ai=tn.indexOf(a), bi=tn.indexOf(b);
+    return `<div class="bk-match">
+      <span style="font-size:10px;color:var(--muted);min-width:18px">${i+1}</span>
+      <div class="bk-team" style="color:${ai>=0?col(ai):'var(--muted)'}">${a}</div>
+      <div class="bk-vs">VS</div>
+      <div class="bk-team" style="color:${bi>=0?col(bi):'var(--muted)'};text-align:right">${b}</div>
+    </div>`;
+  }).join('');
+  // Pending indicator
+  if(matchPending){
+    const pi=tn.indexOf(matchPending);
+    html+=`<div style="font-size:11px;color:${col(pi)};text-align:center;margin-top:4px;animation:pulse .8s ease infinite">${matchPending} menunggu lawan...</div>`;
+  }
+  el.innerHTML=html;
+}
+
+function finishMatchSpin(){
+  document.getElementById('matchSpinBtn').disabled=true;
+  document.getElementById('matchSpinBtn').textContent='SELESAI';
+  document.getElementById('matchSpinInfo').innerHTML=
+    `Semua tim sudah diundi. <b>${matchResults.length}</b> pertandingan siap.`;
+  // Sync ke schedule
+  schedule=matchResults;
+  document.getElementById('finalBracket').style.display='';
+  document.getElementById('bracketContent').innerHTML=
+    matchResults.map(([a,b])=>matchRow(a,b,tnames().indexOf(a),tnames().indexOf(b))).join('');
+}
+
+// ─── Init ─────────────────────────────────────────────────
+document.getElementById('nameInput').addEventListener('keydown',e=>{ if(e.key==='Enter') addPlayer(); });
+updateSummary();
+renderTeamNameInputs();
+</script>
+</body>
+</html>
